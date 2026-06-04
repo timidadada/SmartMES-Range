@@ -1,0 +1,67 @@
+services:
+  # ========= Web 服务器 (DMZ 区) =========
+  # 模拟对外暴露的 Apache+PHP 服务器
+  web:
+    build: .
+    container_name: smartmes-web
+    ports:
+      - "80:80"
+    depends_on:
+      - mysql
+      - redis
+    environment:
+      SM_MYSQL_HOST: mysql
+      SM_MYSQL_USER: mesuser
+      SM_MYSQL_PASS: mespass123
+      SM_MYSQL_DB: smart_mes
+      SM_REDIS_HOST: redis
+    networks:
+      dmz_net:
+        ipv4_address: 192.168.10.10
+      internal_net:
+
+  # ========= 数据库服务器 (核心区) =========
+  # MySQL 5.7 + Redis 部署在同一台主机
+  mysql:
+    image: mysql:5.7
+    container_name: smartmes-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass456
+      MYSQL_DATABASE: smart_mes
+      MYSQL_USER: mesuser
+      MYSQL_PASSWORD: mespass123
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+    networks:
+      internal_net:
+        ipv4_address: 192.168.30.10
+
+  redis:
+    image: redis:6-alpine
+    container_name: smartmes-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      internal_net:
+        ipv4_address: 192.168.30.11
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  # DMZ 网络段 (Web 对外)
+  dmz_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.10.0/24
+
+  # 内网核心网络段 (数据库)
+  internal_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.30.0/24

@@ -1,0 +1,22 @@
+# Docker
+mysql_data/
+redis_data/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+error_log
+
+# Uploads (靶场上传文件不提交)
+project/public/uploads/*
+!project/public/uploads/.gitkeep
+
+# Env
+.env
